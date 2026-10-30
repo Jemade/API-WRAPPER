@@ -72,21 +72,26 @@ class RateLimiter:
                     try:
                         await pipe.watch(redis_key)
                         # Do not mutate the watched key before MULTI.
-                        current_requests = await pipe.zcount(
-                            redis_key, f"({clear_before}", "+inf"
-                        )
+                        current_requests = await pipe.zcount(redis_key, f"({clear_before}", "+inf")
                         entries = await pipe.zrangebyscore(
-                            redis_key, f"({clear_before}", "+inf", start=0, num=1,
+                            redis_key,
+                            f"({clear_before}",
+                            "+inf",
+                            start=0,
+                            num=1,
                             withscores=True,
                         )
                         reset_epoch = (
                             int(float(entries[0][1]) + window_seconds + 1)
-                            if entries else int(now + window_seconds)
+                            if entries
+                            else int(now + window_seconds)
                         )
                         if current_requests >= limit:
                             await pipe.unwatch()
                             return RateLimitResult(
-                                allowed=False, limit=limit, remaining=0,
+                                allowed=False,
+                                limit=limit,
+                                remaining=0,
                                 reset_epoch=reset_epoch,
                             )
 
@@ -97,7 +102,8 @@ class RateLimiter:
                         pipe.expire(redis_key, window_seconds + 1)
                         await pipe.execute()
                         return RateLimitResult(
-                            allowed=True, limit=limit,
+                            allowed=True,
+                            limit=limit,
                             remaining=limit - current_requests - 1,
                             reset_epoch=reset_epoch,
                         )
