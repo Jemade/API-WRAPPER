@@ -66,4 +66,4 @@ warn_unused_configs = true
 ignore_missing_imports = true
 
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["app", "app.*"]
